@@ -3,6 +3,7 @@
 
     python compare.py shots/before shots/after shots/compare
     python compare.py shots/before shots/after shots/compare --limit 16.7
+    python compare.py shots/before shots/after shots/compare --scale 0.5
 
 Pairs PNG files by name. If both folders hold timings.csv (written by the
 capture scripts), the frame time goes into the label, and triangles and draw
@@ -59,6 +60,7 @@ def main():
     ap.add_argument("out", type=Path)
     ap.add_argument("--stack", action="store_true", help="before above after, for very wide shots")
     ap.add_argument("--limit", type=float, help="frame limit in ms, e.g. 16.7 for 60 fps")
+    ap.add_argument("--scale", type=float, default=1.0, help="size of the sheets, e.g. 0.5 for phone shots at a high pixel ratio; the numbers stay those of the full pictures")
     args = ap.parse_args()
 
     before = {p.name: p for p in args.before.glob("*.png")}
@@ -85,6 +87,9 @@ def main():
         peak = ImageChops.lighter(ImageChops.lighter(r, g), bl)
         changed = 100 * sum(peak.histogram()[9:]) / (a.width * a.height)
 
+        if args.scale != 1.0:
+            small = (max(1, round(a.width * args.scale)), max(1, round(a.height * args.scale)))
+            a, b = a.resize(small, Image.LANCZOS), b.resize(small, Image.LANCZOS)
         w, h = a.size
         if args.stack:
             sheet = Image.new("RGB", (w, 2 * (h + BAR) + GAP), "black")

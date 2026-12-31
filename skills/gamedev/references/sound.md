@@ -7,7 +7,8 @@ Bold words are the terms to search for.
 
 - **Never make game sounds from generated noise.** No white noise bursts, sine beeps, synthesised clicks or "wind" out of filtered noise, also not as a quiet stand-in. They sound cheap at once. Use recordings of the real thing.
 - No fitting recording found: leave the sound out, say which one is missing, and name what to search or record. Do not fill the gap with a generator.
-- Allowed: cutting, fading, layering, pitch, equaliser, reverb and loudness on real recordings. Retro games whose style is chip sound are the one exception, and only when the user wants that style.
+- Allowed: cutting, fading, layering, pitch, equaliser, reverb and loudness on real recordings. Retro games whose style is chip sound are an exception, and only when the user wants that style.
+- **A game whose sound is synthesised by design** (it ships no audio files and builds every sound in code) keeps its sound. Do not replace it and do not add new synthesised sounds for new effects without asking. Say in the report that this rule was not applied, and why.
 - "Real" also means the right thing: read the description. Some "gun reload" files are door handles. A good replacement recording (foley) is fine when it sounds right; say so in the source list.
 
 ## Where to get them

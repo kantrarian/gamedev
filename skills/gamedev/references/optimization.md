@@ -1,6 +1,6 @@
 # Optimization
 
-Contents: method, find the brake, GPU, CPU, memory, loading and stutter, upscaling, presets, engine notes (Unity, Godot, Unreal), results that surprised.
+Contents: method, find the brake, GPU, CPU, memory, loading and stutter, upscaling, presets, engine notes (Unity, Godot, Unreal, browser), results that surprised.
 Bold words are the terms to search for.
 
 ## The pass
@@ -20,11 +20,11 @@ Do this after every graphics change. One step at a time, picture and numbers aft
 ## Method
 
 1. Frame time in **ms**, not fps. 60 fps is 16.7 ms; also record **1 % low**.
-2. Fixed cameras in the heaviest places, release build, same resolution, vertical sync off, mains power, no other heavy program, warm-up first, several rounds in changing order. Compare only medians of equal conditions.
+2. Fixed cameras in the heaviest places, release build, same resolution, vertical sync off, mains power, no other heavy program, warm-up first, several rounds in changing order. Compare only medians of equal conditions. In a browser, vertical sync off is not enough: see "Browser and phone notes".
 3. Name the target machine and the target frame rate. Stop when it is reached. The same number is the **frame limit** for every later change, see `SKILL.md`.
 4. Switch one feature off at a time and note the saved ms: that is its largest possible gain. Work on the largest. Build this in once as a command-line or debug switch (`-off shadow`, `-off fog`), then the whole table comes from one build.
 5. Keep a change only when the gain is above the noise and pictures match (**image diff**). Try each saving alone first; one that costs looks and saves almost nothing must not slip in with the good ones.
-6. Find the noise by running the same build twice. A single run can be off by 20 %.
+6. Find the noise by running the same build twice. A single run can be off by 20 %. When the machine itself changes speed between runs (a laptop did: 10.8 and 19.3 ms for one build), only new, old, new, old back to back counts.
 
 ## Find the brake
 
@@ -139,6 +139,17 @@ A GPU at 100 % with unlimited fps is normal; a **frame limit** saves heat and no
 - **PSO precaching** against shader stutter. **Scalability groups** for presets. **HLOD** for open worlds. **TSR** with `r.ScreenPercentage`.
 - Fixed cameras: `BugIt` stores a position, `BugItGo` returns to it, `HighResShot 1920x1080` takes the picture.
 
+## Browser and phone notes
+
+Details and numbers: `references/web.md`.
+
+- **Raw frame gaps lie in a browser.** With vsync on they are whole display periods; with it off the browser does not wait for the GPU. Use the synced cost of `scripts/web/fixed_shots.mjs` on a PC, and a cost probe plus the frames as shown on a phone.
+- Time the release build. Print the GPU's name: headless Chrome takes the integrated one.
+- One GPU browser at a time on a machine.
+- A throttled laptop is not a phone. Measure the device over adb before content is multiplied.
+- A 2D canvas above the WebGL canvas is rastered after the frame and is in no frame timer: switch it off once to see its share.
+- Budgets for a phone are about a tenth of the PC table: "Web and phone" in `references/quality-levels.md`.
+
 ## Results that surprised
 
 Measured in one URP game with a mid-range laptop card. Use them as a reminder to measure, not as a forecast.
@@ -160,3 +171,14 @@ Forest lake with a pistol in view, Unity HDRP, 1600x900, RTX 4060 Laptop, 8.2 M 
 | contact shadows, ambient occlusion, reflections | under 0.2 ms each |
 
 What was then done: sun shadow map 4096 to 2048 per cascade, saved 16.8 ms. Fog quality high to medium, 7.5 ms alone. Both together: 18.2 ms per frame, no visible loss. The same scene in Godot: 13.0 ms. Coarser trees in the mirror saved 0.1 ms and thinned the reflection: dropped. The savings overlap, so they do not add up.
+
+Three.js strategy map on a phone (Pixel 9 Pro XL) and a laptop (Iris Xe), release build:
+
+- A frame cap of 60 on a 120 Hz phone by skipping every second frame: worse than no cap, 45 % of frames came 8 or 24 ms apart. Asking the display for 60 fixed it and the phone ran cooler.
+- The instance texture sent whole every frame: 6.7 ms inside the upload on the Iris Xe. Only the rows in use: gone.
+- 42 to 70 % of the land's triangles were under an opaque sea. Not drawing them brought the lowest level inside its budget; pictures unchanged.
+- Dashed lines on the 2D canvas above: 2.4 ms of a 10 ms frame; square ends halved it.
+- A faster light bake (13 % in Node) was slower in the browser, where it runs once and cold. Taken out.
+- Declaring the scene target's depth unused, and skipping bloom reads while nothing glows: no gain outside the noise on the phone.
+- Shadow map redrawn on every frame while a figure walks: 0.5 ms or less on the phone. Left alone.
+- The laptop with its CPU slowed four times said the phone would be over its limit. The phone was at half of it.

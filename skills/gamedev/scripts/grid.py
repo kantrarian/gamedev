@@ -2,9 +2,11 @@
 """Put one shot from several capture folders into a labelled grid.
 
     python grid.py out.jpg forest.png shots/low shots/mid shots/high shots/extreme
+    python grid.py out.jpg town.png shots/before shots/after --crop 600,300,240,240 --small 40 --grey
 
 Folder names become labels; frame time and triangles come from timings.csv.
-Needs Pillow.
+--small and --grey show what is left of a thing at the size it has in play: the cut-out is
+shrunk to that many pixels, then enlarged again without smoothing. Needs Pillow.
 """
 import argparse
 import csv
@@ -20,6 +22,8 @@ ap.add_argument("--columns", type=int, default=2)
 ap.add_argument("--width", type=int, default=960, help="width of one picture")
 ap.add_argument("--labels", help="comma separated, instead of folder names")
 ap.add_argument("--crop", help="x,y,w,h in source pixels, to compare detail")
+ap.add_argument("--small", type=int, help="shrink the picture or cut-out to this width in pixels first, e.g. 40")
+ap.add_argument("--grey", action="store_true", help="greyscale: shape and value without the colour")
 args = ap.parse_args()
 
 labels = args.labels.split(",") if args.labels else [f.name for f in args.folders]
@@ -30,9 +34,15 @@ for folder, label in zip(args.folders, labels, strict=True):
     if args.crop:
         x, y, w, h = map(int, args.crop.split(","))
         image = image.crop((x, y, x + w, y + h))
+    if args.grey:
+        image = image.convert("L").convert("RGB")
+    how = Image.LANCZOS
+    if args.small:
+        image = image.resize((args.small, max(1, round(image.height * args.small / image.width))), Image.LANCZOS)
+        how = Image.NEAREST
     height = round(image.height * args.width / image.width)
     tile = Image.new("RGB", (args.width, height + 34), "#111")
-    tile.paste(image.resize((args.width, height), Image.LANCZOS), (0, 34))
+    tile.paste(image.resize((args.width, height), how), (0, 34))
     table = folder / "timings.csv"
     if table.is_file():
         with table.open(newline="", encoding="utf-8") as f:

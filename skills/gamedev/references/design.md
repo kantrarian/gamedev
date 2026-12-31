@@ -50,7 +50,8 @@ Write down the **core loop** (what the player does every 30 seconds) and count t
 - Touch targets about 9 mm or more; controls inside the **safe area**, clear of thumbs and notches.
 - **Floating joystick**, few buttons, taps in place of precise drags; test on a small phone in the hand.
 - Survive interruption: pause and save on focus loss. Short sessions, resume at once.
-- Heat and battery: **frame limit** (30 or 60), measure after ten minutes on the device.
+- Heat and battery: **frame limit** (30 or 60), measure after ten minutes on the device. On a 120 Hz phone the limit has to be asked of the display, see "Frame limit" in `SKILL.md`.
+- A HUD made for a desktop is the largest fault on a phone. Measured on one: bars over the top 18 % and the bottom 27 % of a landscape screen, every button under 48 dp (the smallest side 22 px), no inset on the side of the rounded corner, keyboard hints on a touch screen. Measure button sizes on the device, in CSS pixels.
 
 ## Level design
 

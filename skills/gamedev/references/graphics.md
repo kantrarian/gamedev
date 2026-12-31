@@ -1,6 +1,6 @@
 # Graphics and world detail
 
-Contents: symptoms, light, baked or live, materials, shapes, nature, water and weather, people, post-processing, dressing, check, hard eye.
+Contents: symptoms, light, baked or live, materials, shapes, nature, water and weather, people, post-processing, dressing, check, hard eye, hard eye from above.
 Bold words are the terms to search for together with the engine name.
 For sprites, tiles and pixel art read `graphics-2d.md` instead.
 
@@ -119,6 +119,8 @@ Ask who lives here, what they did an hour ago, and what time and weather did to 
 
 Photograph from eye height, not from a flying camera: each room from its doors, each path in both directions, day and night, near a wall, under a lamp, and with the torch. Look for floating, clipping, stretched, mirrored text, missing back faces, light leaks, two suns or moons, and shadow stripes.
 
+A game seen from above has no eye height. Photograph from the game's own cameras: farthest, usual and nearest zoom, flat and tilted, and once at the size of a phone.
+
 ## Hard eye
 
 Read this list against the finished picture. One yes is work left to do.
@@ -142,3 +144,23 @@ Look at the whole picture first, then at each part **zoomed in** to full pixel s
 | odd hands | count the fingers; thumb on the wrong side, joints bent backwards, fingers inside the handle or not touching it | see "Hands" in `objects.md` |
 | white sparkle on far water | single white pixels towards the far shore that jump between two frames | mipmaps on the normal map, lower smoothness far away; see "Calm lake" in `recipes.md` |
 | blank end of the view | the street or path stops at a bare wall or an empty box of a building | windows, door, pipes, sign or lamp on it, or something in front of it |
+
+## Hard eye from above
+
+For strategy, top-down and tabletop views. Found on a three.js strategy map, each beside the 2D sprite it replaced; fixes with their values are in `to-3d.md` and `recipes.md`.
+
+| Fault | How to see it | First fix |
+|---|---|---|
+| a town is a patch of roofs | from the usual camera a building shows its top and no wall | more opening tilt, **lean**, keep the 2D sprite in the flat map view |
+| pins on a painted map | trees, towns and figures with nothing under them | a **contact shadow** under every one; trees get a ground ellipse away from the sun |
+| sides look alike | shrink a town to 40 px in greyscale (`grid.py --small 40 --grey`): can each side be named? | one unmistakable shape per side (spire, cone, ring wall), then value |
+| owner colour gone | from above, a shield on the side shows no colour | colour on what faces the camera: plume, roof, banner |
+| specks at whole-map zoom | the label is larger than the thing it names | a **minimum size on screen**; far block models |
+| a crowd is one sheet of colour | no single figure can be seen in a garrison | wrapped light, darker toward the feet, less self-light, a blob shadow |
+| shadows read as dirt | black patches behind mountains, seen from above | keep about 30 % of the sun in baked shadow, cooler |
+| empty sea over a third of the frame | one flat colour, or white dashes that jump | waves gathered where the swell is high; one broad soft sun path, no sharp highlight |
+| pale bar at the far edge | a straight band where the far plane cuts the sea | the sea fades to the clear colour: **horizon colour** |
+| number pile-up | names cross plates at far zoom | largest first, nothing across words already written, drop small counts below a zoom |
+| effect under the model | dust and scorch hidden by the town they belong to | start them at the walls and above the roofs |
+| a filled area hides what stands in it | a coloured disc over towns and troops | a rim with a wash that fades inward |
+| detail swap shows | far blocks larger or paler than the full model | same size and value on both sides of the swap |
