@@ -74,6 +74,7 @@ A GPU at 100 % with unlimited fps is normal; a **frame limit** saves heat and no
 ## Loading and stutter
 
 - **Asynchronous loading** with a time budget, **shader / pipeline warm-up**, prefab pools filled behind the loading picture, start-up work spread or baked in advance.
+- **Name each slow frame before curing it**: log per frame what was built and what was compiled. A total that stands still can hide one thing freed and one made again. What is freed the moment nobody asks for it comes back as a hitch: keep it for a while.
 - **Frame pacing**: steady 60 feels better than 60 to 100. Frame limit, low-latency mode.
 
 ## Upscaling and dynamic resolution
@@ -143,11 +144,12 @@ A GPU at 100 % with unlimited fps is normal; a **frame limit** saves heat and no
 
 Details and numbers: `references/web.md`.
 
-- **Raw frame gaps lie in a browser.** With vsync on they are whole display periods; with it off the browser does not wait for the GPU. Use the synced cost of `scripts/web/fixed_shots.mjs` on a PC, and a cost probe plus the frames as shown on a phone.
+- **Raw frame gaps lie in a browser.** With vsync on they are whole display periods; with it off the browser does not wait for the GPU. Use the synced cost of `scripts/web/fixed_shots.mjs` on a PC, and a cost probe plus the frames as shown on a phone. Check the probe with a **saturation** run: it can change what the game does.
 - Time the release build. Print the GPU's name: headless Chrome takes the integrated one.
 - One GPU browser at a time on a machine.
 - A throttled laptop is not a phone. Measure the device over adb before content is multiplied.
-- A 2D canvas above the WebGL canvas is rastered after the frame and is in no frame timer: switch it off once to see its share.
+- A 2D canvas above the WebGL canvas is rastered after the frame and is in no frame timer: switch it off once to see its share. In one game it was the largest cost of a frame on phone and laptop, and a one-pixel read-back of it read 3 to 6 times too low.
+- A phone has to be unlocked to be measured. Check before the first step.
 - Budgets for a phone are about a tenth of the PC table: "Web and phone" in `references/quality-levels.md`.
 
 ## Results that surprised
@@ -182,3 +184,15 @@ Three.js strategy map on a phone (Pixel 9 Pro XL) and a laptop (Iris Xe), releas
 - Declaring the scene target's depth unused, and skipping bloom reads while nothing glows: no gain outside the noise on the phone.
 - Shadow map redrawn on every frame while a figure walks: 0.5 ms or less on the phone. Left alone.
 - The laptop with its CPU slowed four times said the phone would be over its limit. The phone was at half of it.
+
+Three.js space map, same phone and laptop, release build (details in `web.md`):
+
+- The reported frame cost, 6.8 to 12.5 ms, was the measuring probe making the game free and rebuild its effect meshes. With that cured it read 3.5 to 5.4 ms, and the steady cost of a frame had not changed. What the pass cured was the hitches.
+- The hitches were all "built or compiled while playing": late frames in 20 s of the heaviest scene 10 of 1196 to 2 of 1203, slowest frame 22.7 to 12.6 ms.
+- Warming the neighbour graphics levels ahead, meant to prevent a hitch, was the largest one: 155 ms in every match.
+- A lower level on the integrated laptop was no faster (14.6 against 15.4 to 16.8 ms): the cost was the 2D canvas above, not the 3D scene.
+- 9 000 against 12 000 ship marks, all additive effects hidden, all planet surfaces hidden: no difference the phone could show. Nothing was cut.
+- A background noise of 16 taps a pixel cut to 7: 1.8 to 0.9 ms of a 3.6 ms frame on the Iris Xe. Later baked into a texture.
+- A pool that drew its whole capacity for one live particle: 31 456 to 18 576 triangles.
+- A glow's cut-off lowered to hide its rim: 2.4 times the blended area. Dropped for a falloff that reaches zero at the old cut.
+- A "single pass" flag set on every transparent material made more draws, not fewer; the allocation profile showed it.

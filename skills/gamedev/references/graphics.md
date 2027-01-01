@@ -164,3 +164,9 @@ For strategy, top-down and tabletop views. Found on a three.js strategy map, eac
 | effect under the model | dust and scorch hidden by the town they belong to | start them at the walls and above the roofs |
 | a filled area hides what stands in it | a coloured disc over towns and troops | a rim with a wash that fades inward |
 | detail swap shows | far blocks larger or paler than the full model | same size and value on both sides of the swap |
+| the 3D adds nothing at play size | things 3 to 5 px wide: the model cannot be seen, and it shows fewer coloured pixels than the flat mark did | count **ink** against the 2D; "Things a few pixels wide" in `to-3d.md` |
+| flat things thin out at a tilt | ships in the plane lose a third to half of their pixels when the view tilts | turn each toward the eye (lean 0.75) |
+| every glow is a disc with a rim | brighten a crop of a faint light on black three times | the falloff has to reach zero where it is cut (`web.md`) |
+| a cloud reads as a planet | a shaded ball with a limb behind the worlds | flat profile, lumps with gaps, no side light |
+| a side's colour shifts toward the edge or glows | read an unlit swatch of each owner colour back from the picture | no vignette, bloom knee from 1.0, no tone-map shoulder under 1.0 (`web.md`) |
+| backdrop louder than a side | a galaxy arm or grid brighter than the fleets on it | 2D line strengths are display values: about 0.4 x as linear opacities; measure each hue on each ground |

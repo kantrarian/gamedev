@@ -51,10 +51,12 @@ Four levels that were built and measured in one three.js strategy game (`web.md`
 Caps per thing that held at the phone level (triangles): settlement 900, 1800 or 3000 by size, its far block 320, three draw calls; soldier 220 to 320 near and 64 to 90 mid; hero 2500; small site 600; far tree 8, near tree 20 (8 read as a diamond). Shader programs 70 at most (33 on the desktop, 51 on the phone). First-person budgets from "Detail by distance" do not apply to a view from above.
 
 - **Choose the start level by device**, not from the top: touch gives phone, a software GPU gives lite, else desk. The top level is never chosen automatically.
-- **Ladder**: down when about one frame in five misses its slot; up after 20 s without a missed frame, because vsync hides the headroom and trying is the only test. A level left twice is not tried a third time. Do not count the first 4 s of a scene. Pre-warm the neighbour levels (`web.md`).
+- **Ladder**: down when about one frame in five misses its slot; up after 20 s without a missed frame, because vsync hides the headroom and trying is the only test. A level left twice is not tried a third time. Do not count the first 4 s of a scene. Pre-warm a neighbour level only when a step is coming (`web.md`); warmed blindly it cost every match on the phone one frame of 155 ms.
+- What the ladder did in a second game: on the phone it chose the phone level and did not move in 120 s. It does **not** step down a machine whose frames are 12 to 21 ms when its line is 22.5, and stepping down would not have helped there (the 2D canvas above was the cost, `web.md`). It does not see frames made on time and shown late. "Automatic" chosen after a level picked by hand takes the device's level at once, not after 20 s a step.
 - lite is a finished look without any post pass, not phone with things missing. Look at it.
 - A level is never lowered silently to fit a budget. At pixel ratio 2 the top level was 340 MB against 320; it stayed listed as over until fewer MSAA samples were measured and shown to look the same.
 - Only one phone, a top one, was measured. With its main thread slowed 2x the phone level is at its edge and with 4x far over: expect a mid-range phone to settle at lite. That is an estimate.
+- **Set the budgets again from the first real phone run.** A second game (a space map, 12 000 ship marks in 3 draw calls) started from 120 draw calls, 300 k triangles and 80 MB at the phone level, measured 21 to 43 calls and 33 k triangles, and set 80, 120 k and 48 MB; lite 60, 80 k and 16 MB. Shader programs: 60 at most, 31 in use.
 
 ## Detail by distance
 

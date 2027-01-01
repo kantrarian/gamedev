@@ -120,24 +120,48 @@ function alive(pid) {
   }
 }
 
-/** One GPU browser at a time: wait for the lock file, write our pid, give it back at exit. */
+/**
+ * One GPU browser at a time: take the lock file, our pid inside, give it back at exit.
+ * The file is made by exclusive create. Read-then-write let two tools that started together both "hold" it, and
+ * an empty file (made, pid not yet written) was taken for a dead holder's: a young empty lock is waited for.
+ */
 async function takeLock(file) {
   mkdirSync(dirname(file), { recursive: true });
   let said = false;
   for (const until = Date.now() + 600000; ; ) {
-    let holder = 0;
     try {
-      holder = Number(readFileSync(file, 'utf8').trim());
-    } catch {
-      /* no lock */
+      writeFileSync(file, String(process.pid), { flag: 'wx' });
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST' && e.code !== 'EPERM' && e.code !== 'EBUSY') throw e;
     }
-    if (!holder || holder === process.pid || !alive(holder)) break;
+    let text = null;
+    let age = 0;
+    try {
+      text = readFileSync(file, 'utf8').trim();
+      age = Date.now() - statSync(file).mtimeMs;
+    } catch {
+      /* gone, or being written: look again */
+    }
+    const holder = Number(text) || 0;
+    if (holder === process.pid) break;
     if (Date.now() > until) fail(`pid ${holder} still holds ${file}`, 1);
-    if (!said) console.log(`[lock] waiting for pid ${holder}: one GPU browser at a time`);
-    said = true;
-    await sleep(1500);
+    if (text !== null && (holder ? !alive(holder) : age > 5000)) {
+      // A dead holder's lock, or an empty one nobody filled in: remove it only if it is still that same file.
+      try {
+        if (readFileSync(file, 'utf8').trim() === text) rmSync(file, { force: true });
+      } catch {
+        /* gone */
+      }
+      await sleep(50 + Math.random() * 100);
+      continue;
+    }
+    if (holder && !said) {
+      console.log(`[lock] waiting for pid ${holder}: one GPU browser at a time`);
+      said = true;
+    }
+    await sleep(holder ? 1500 : 100);
   }
-  writeFileSync(file, String(process.pid));
   process.on('exit', () => {
     try {
       if (Number(readFileSync(file, 'utf8').trim()) === process.pid) rmSync(file, { force: true });

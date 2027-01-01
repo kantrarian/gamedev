@@ -1,11 +1,11 @@
 # Recipes: complaint to exact settings
 
-Contents: how to use, flat outdoor scene, sun rays, static room (baked), changing room (live), plastic weapon, calm lake, forest too slow, sun shadows too slow (HDRP), stiff reload, weak axe or melee swing, floaty jump and weak hits, blurry pixel art, flat 2D scene, and for a map seen from above in three.js: painted tabletop map, trees without shadow, empty sea, weak fire or impact, selection rings on hills.
+Contents: how to use, flat outdoor scene, sun rays, static room (baked), changing room (live), plastic weapon, calm lake, forest too slow, sun shadows too slow (HDRP), stiff reload, weak axe or melee swing, floaty jump and weak hits, blurry pixel art, flat 2D scene, and for a map seen from above in three.js: painted tabletop map, trees without shadow, empty sea, weak fire or impact, selection rings on hills, space map with owner colours.
 
 ## How to use
 
 - Starting values, not final ones. Set them, take the fixed-camera picture, then change one value at a time.
-- **Tested** values come from scenes built and looked at in Godot 4.8 (Forward+) or Unity 6000.6 HDRP, metres as unit. The last five recipes are three.js 0.188, one strategy map in its own world units (a soldier is 11 tall, a map 1200 to 6200 across), colours linear unless sRGB is said. **Starting point** values were not tested in this skill: say so in the report.
+- **Tested** values come from scenes built and looked at in Godot 4.8 (Forward+) or Unity 6000.6 HDRP, metres as unit. The five recipes before the last are three.js 0.188, one strategy map in its own world units (a soldier is 11 tall, a map 1200 to 6200 across), colours linear unless sRGB is said. The last is a second game on the same version. **Starting point** values were not tested in this skill: say so in the report.
 - Look at the scene first. If it already has a deliberate mood, take the ratios (key to fill, near to far), not the colours.
 - Property names are those of the versions above. Check them in the installed version.
 
@@ -245,3 +245,30 @@ Tested. A flat ring sinks into slopes, and the radii of the 2D game fall inside 
 - Draw each mark **twice**: once normally, once fainter where something stands in front. In a wood at a low tilt the ring was not visible at all before.
 - A range disc as a wash at the rim that fades out 24 % of the radius in. A filled disc greyed the sea and tinted every tree inside.
 - 2 draw calls a mark, 150 to 770 triangles; 2 to 6 marks in a normal view.
+
+## Space map with owner colours (three.js)
+
+A strategy map in space: dark ground, worlds as balls, thousands of ships a few pixels wide, ten sides told apart by hue. Tested on one game, each value beside its 2D picture, on a laptop and one phone. Usual faults of the first try: the backdrop is as loud as a side, shading eats the hue of small things, every glow has a rim.
+
+| | Value |
+|---|---|
+| star | direction 38 degrees up, colour (1.0, 0.96, 0.90), intensity 3.3, ambient (0.10, 0.13, 0.20). Starting values, not tuned |
+| tone map, bloom, vignette | identity up to 1.0; bloom threshold 1.0, knee to 1.6; vignette 0. An unlit owner swatch then comes back exact (`web.md`) |
+| owner colour on a model | 62 % unlit, 38 % diffuse, no specular; a level plate is the palette value; a face that points down gets 0.7 |
+| a model's ambient | a third of the scene's blue. With all of it, neutral greys read slate blue |
+| world, lit side | from 26 px of radius (full by 44): `0.56 + 0.44 n.l`, limb `0.7 + 0.3 sqrt(n.v)`. Below that `0.8 + 0.2 n.l`: a token |
+| world, owner's share of the colour | 0.97 small, falling to 0.75 between 14 and 36 px; night side never under 0.62 when far |
+| nobody's world | 0.8 toward grey under 22 px, 0.5 from 60 px. A blue gas giant read as the blue side's |
+| number on a world | a soft dark box under the figures, 0.13 linear luminance at most; contrast 4.5 to 1 at least (worst measured 5.06). A hard-edged well read as a slit |
+| city lights | from 26 px, 2 % of cells. At 14 px and 3.5 % they read as dirt |
+| station round a world | 0.24 x the world's radius. At 0.2 it was 11 px at the closest zoom |
+| galaxy plane | about half the 2D strength, baked into a texture once (16 noise taps a pixel, live, cost 1.8 ms of a 3.6 ms frame on a laptop) |
+| grid lines and stems | 0.055 and 0.20 / 0.13 where the 2D used 0.14 and 0.46 / 0.30 |
+| nebula | a flat field of lumps, never a shaded ball; two kinds differ in the shape of the lip (one whole, one scalloped), not in hue alone |
+| the star seen from below | disc 0.30 degrees of radius. At 0.78 it stood among the worlds as one more white world |
+| glows and flashes | the 2D bell through `pow(x, 2.2)`, cut at 0.004 with the cut taken off (`web.md`) |
+| wake behind a fleet | 1.35 x the 2D strength: added in linear light over a lit backdrop it was weaker |
+| ships at a tilt | lean 0.75 (`to-3d.md`) |
+| capital ship | pale plates (45 % toward white) with the owner's colour as accent: at full livery it vanished over its own world. Colour on the belly too: from below it was a black shape. Size on screen: `to-3d.md` |
+
+Tried and dropped: galaxy plane at 0.62 with the 2D's knots (as loud as a side); softer dust (calm on the phone, one brown shape on the desktop); a torus as a home world's dressing (read as one more chart ring from above).

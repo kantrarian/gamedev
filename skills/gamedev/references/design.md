@@ -52,6 +52,22 @@ Write down the **core loop** (what the player does every 30 seconds) and count t
 - Survive interruption: pause and save on focus loss. Short sessions, resume at once.
 - Heat and battery: **frame limit** (30 or 60), measure after ten minutes on the device. On a 120 Hz phone the limit has to be asked of the display, see "Frame limit" in `SKILL.md`.
 - A HUD made for a desktop is the largest fault on a phone. Measured on one: bars over the top 18 % and the bottom 27 % of a landscape screen, every button under 48 dp (the smallest side 22 px), no inset on the side of the rounded corner, keyboard hints on a touch screen. Measure button sizes on the device, in CSS pixels.
+- **Plan the phone HUD as its own piece of work from the start**, with numbers a tool measures in every HUD state: the share of the screen **blocked** (boxes that take touches), the tallest free band across the full width, the smallest control. One game, landscape, 997 x 448 CSS px, measured in the app:
+
+| | must | desktop HUD on the phone | phone HUD |
+|---|---|---|---|
+| blocked in play | 22 % at most | 35.1 % | 7.8 % |
+| free full-width band | 300 px at least | 224 px | 332 px |
+| blocked with a panel open | 45 % at most | 71.3 % | 35.3 % |
+| controls under 44 px | none | 21 of 26 | none; smallest 48 x 44 |
+| blocked during a drag on the map | 10 % at most | 13.5 % | 0 % |
+
+- What got it there: one top row of 44 px, a cluster in a bottom corner, panels as a side sheet that opens on the side **away from the selected thing** (91 of 91 selections stayed clear and touchable), the HUD gone while a finger drags on the map, notices in a corner (a card in the middle of the map was 17.7 % of the screen).
+- The same layout on a phone 667 px wide is at 48 % with a sheet open. Say it; do not call the HUD done for every phone.
+- **Nothing moves under the finger.** A status line rewritten as the game runs changed height (51 to 84 px and back inside two seconds) and the buttons below jumped 17 to 34 px: the tap on one came down on another. Give live text a fixed room. A panel that is rebuilt keeps its scroll offset.
+- A control that is dragged needs room in the direction of the drag: a button in the top row that had to be dragged **up** to tilt the view could not tilt it.
+- Words: toasts and help that name keys or "click" are wrong on touch. Text fields need the touch minimum too (a number box was 62 x 27).
+- The slop of a tap and a drag can only be tuned by a hand. A tool's finger travels 0 px.
 
 ## Level design
 
@@ -94,5 +110,8 @@ See `references/sound.md`. In short: real recordings only, never generated noise
 ## Testing
 
 - A scripted player for story progress and dead ends; a second one that walks with real input to find blocked paths; random keys on every screen.
+- **Real input means the platform's own pipeline**, so that whatever lies on top gets the touch: DevTools `Input.dispatchMouseEvent` and `dispatchTouchEvent` in a browser, `adb shell input` on a phone. Read what the game **did** with it (the command it issued, the thing selected), not what was sent. Walk every control of every HUD state: tap it once, check that the touch arrived on it, measure it. Play whole matches to the end card, and the ways out of it.
+- One strategy game, 743 checks on the desktop and 369 in the app on a phone: seven faults no synthetic test had found, among them those under "Mobile and touch" above and a beaten player who chose "keep watching" and could never leave the match.
+- Before curing a fault a play check found, look at what the check did. Six "faults" in that run were none: four were the tool's own (an aim outside the map, a keyboard left open by the tap before, a match that ended while the check waited), two were the game working as designed.
 - Hand test for the first ten minutes with a person who knows nothing. Write down where they stop, and do not help.
 - Look for: double objects, prompts through walls, objectives that stay, text cut off, saved game from the middle of an event, every door from both sides.
